@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Retro Flappy</title>
+
+<style>
+body {
+    margin: 0;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#gameBox {
+    width: 360px;
+    height: 640px;
+    background: linear-gradient(#70c5ce, #dff);
+    border: 8px solid #222;
+    border-radius: 30px;
+    overflow: hidden;
+    position: relative;
+}
+
+#menu {
+    position: absolute;
+    inset: 0;
+    background: #222;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+h1 {
+    font-size: 38px;
+    color: yellow;
+    text-shadow: 3px 3px black;
+}
+
+input {
+    padding: 12px;
+    font-size: 18px;
+    width: 220px;
+    text-align: center;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 30px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    background: yellow;
+    cursor: pointer;
+}
+
+#score {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    font-size: 25px;
+    font-weight: bold;
+    z-index: 3;
+}
+
+#bird {
+    width: 35px;
+    height: 35px;
+    background: yellow;
+    border-radius: 50%;
+    position: absolute;
+    left: 70px;
+    top: 300px;
+}
+
+.pipe {
+    position: absolute;
+    width: 60px;
+    background: green;
+}
+
+#high {
+    margin-top: 20px;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameBox">
+
+<div id="menu">
+<h1>FLAPPY</h1>
+<input id="name" placeholder="Enter your name">
+<button onclick="startGame()">START</button>
+<div id="high"></div>
+</div>
+
+<div id="score">0</div>
+<div id="bird"></div>
+
+</div><!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Retro Flappy</title>
+
+<style>
+body {
+    margin: 0;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#gameBox {
+    width: 360px;
+    height: 640px;
+    background: linear-gradient(#70c5ce, #dff);
+    border: 8px solid #222;
+    border-radius: 30px;
+    overflow: hidden;
+    position: relative;
+}
+
+#menu {
+    position: absolute;
+    inset: 0;
+    background: #222;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+h1 {
+    font-size: 38px;
+    color: yellow;
+    text-shadow: 3px 3px black;
+}
+
+input {
+    padding: 12px;
+    font-size: 18px;
+    width: 220px;
+    text-align: center;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 30px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    background: yellow;
+    cursor: pointer;
+}
+
+#score {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    font-size: 25px;
+    font-weight: bold;
+    z-index: 3;
+}
+
+#bird {
+    width: 35px;
+    height: 35px;
+    background: yellow;
+    border-radius: 50%;
+    position: absolute;
+    left: 70px;
+    top: 300px;
+}
+
+.pipe {
+    position: absolute;
+    width: 60px;
+    background: green;
+}
+
+#high {
+    margin-top: 20px;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameBox">
+
+<div id="menu">
+<h1>FLAPPY</h1>
+<input id="name" placeholder="Enter your name">
+<button onclick="startGame()">START</button>
+<div id="high"></div>
+</div>
+
+<div id="score">0</div>
+<div id="bird"></div>
+
+</div>function update(){
+
+    if(!gameRunning) return;
+
+    // Bird physics
+    velocity += gravity;
+    birdY += velocity;
+
+    bird.style.top = birdY + "px";
+
+
+    // Move pipes
+    pipes.forEach(pipe => {
+
+        let x = parseInt(pipe.style.right || "-60");
+        x += 3;
+
+        pipe.style.right = x + "px";
+
+
+        // Remove old pipes
+        if(x > 430){
+
+            pipe.remove();
+        }
+
+
+        // Collision detection
+        let birdBox = bird.getBoundingClientRect();
+        let pipeBox = pipe.getBoundingClientRect();
+
+
+        if(
+            birdBox.left < pipeBox.right &&
+            birdBox.right > pipeBox.left &&
+            birdBox.top < pipeBox.bottom &&
+            birdBox.bottom > pipeBox.top
+        ){
+            endGame();
+        }
+
+    });
+
+
+    // Ground / ceiling collision
+    if(birdY < 0 || birdY > 600){
+        endGame();
+    }
+
+
+    // Score
+    score++;
+    scoreText.innerHTML = Math.floor(score/50);
+
+}
+
+
+
+function endGame(){
+
+    if(!gameRunning) return;
+
+    gameRunning = false;
+
+    clearInterval(gameLoop);
+
+
+    let finalScore = Math.floor(score/50);
+
+    if(finalScore > best){
+
+        best = finalScore;
+
+        localStorage.setItem("flappyBest", best);
+
+    }
+
+
+    setTimeout(()=>{
+
+        alert(
+            player + "'s Score: " + finalScore +
+            "\nBest: " + best
+        );
+
+
+        location.reload();
+
+    },200);
+
+}
+
+
+</script>
+
+</body>
+</html>
